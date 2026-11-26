@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serviços | Financial Capital Managers – Gestão Financeira & Economia Empresarial</title>
+<meta name="description" content="Financial Capital Managers: Gestão Financeira & Economia Empresarial. Contabilidade, análise financeira, estratégia comercial e fiscalidade tributária.">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+    colors: { fcm: { DEFAULT: '#124279', dark: '#0b2c52', light: '#1d5aa3' } }
+  } } };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  p, li { text-align: justify; }
+  .draw { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 3.5s ease-in-out infinite; }
+  @keyframes draw { 0% { stroke-dashoffset: 600; } 60%,100% { stroke-dashoffset: 0; } }
+  .spin { transform-origin: 200px 150px; animation: spin 18s linear infinite; }
+  .spin-rev { transform-origin: 200px 150px; animation: spin 26s linear infinite reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .float { animation: float 5s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  .grow { transform-box: fill-box; transform-origin: bottom; animation: grow 3s ease-in-out infinite; }
+  @keyframes grow { 0%,100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+  .wave { animation: wave 7s linear infinite; }
+  @keyframes wave { to { transform: translateX(-200px); } }
+  .blink { animation: blink 2.4s ease-in-out infinite; }
+  @keyframes blink { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+  .spin-c { transform-box: fill-box; transform-origin: center; animation: spin 22s linear infinite; }
+  .spin-c-rev { transform-box: fill-box; transform-origin: center; animation: spin 34s linear infinite reverse; }
+  .fade-up { animation: fadeUp .8s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .draw { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body class="font-sans text-slate-600 bg-white antialiased overflow-x-hidden">
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const { useState, useEffect } = React;
+const h = React.createElement;
+
+/* ====== CONFIGURAÇÃO (edite aqui) ====== */
+const DOMAIN = 'financialcapitalmanagers.com';           // domínio do email corporativo
+const EMAILS = ['info', 'comercial', 'finesse'].map(n => `${n}@${DOMAIN}`);
+const SOCIAL = { facebook: '#', instagram: '#', linkedin: '#' }; // colocar os links reais
+const NAV = [
+  ['HOME', 'index.html'], ['Serviços', 'Serviços.html'], ['Parceria', 'Parceria.html'],
+  ['Capital Humano', 'Capital humano.html'], ['Relatório e Desempenho', 'Relatorio e desempenho.html'],
+  ['Candidaturas', 'candidaturas.html']
+];
+
+/* Títulos dos banners conforme o documento "Manutenção do Site FCM" */
+const BANNERS = [
+  { title: 'Gestão Financeira', img: 'img.jpeg', fx: 'line',
+    items: ['Contabilidade', 'Análise de projectos de investimentos', 'Análise financeira e outros'] },
+  { title: 'Economia Empresarial', img: 'img25.jpeg', fx: 'orbit',
+    items: ['Pesquisa de mercado', 'Estratégia comercial', 'Formação de preços'] },
+  { title: 'Fiscalidade Tributária', img: 'img22.jpeg', fx: 'wave',
+    items: ['Auditoria fiscal', 'Processamento de impostos', 'Planeamento fiscal'] },
+  { title: 'Gestão Financeira Estratégica', img: 'img10 (6).jpg', fx: 'bars',
+    items: ['Planeamento orçamental', 'Controlo de tesouraria', 'Relatórios de desempenho'] }
+];
+
+/* ====== Efeitos SVG dos banners ====== */
+function Fx({ kind }) {
+  const common = { viewBox: '0 0 400 300', preserveAspectRatio: 'xMidYMid slice',
+    className: 'absolute inset-0 w-full h-full pointer-events-none', 'aria-hidden': true };
+  const defs = h('defs', null,
+    h('linearGradient', { id: 'g-' + kind, x1: 0, y1: 0, x2: 0, y2: 1 },
+      h('stop', { offset: '0%', stopColor: '#124279', stopOpacity: 0 }),
+      h('stop', { offset: '100%', stopColor: '#0b2c52', stopOpacity: .85 })));
+  const shade = h('rect', { width: 400, height: 300, fill: `url(#g-${kind})` });
+  const stroke = { fill: 'none', stroke: '#7fb2ff', strokeWidth: 3, strokeLinecap: 'round' };
+  let art;
+  if (kind === 'line') art = [
+    h('polyline', { key: 1, className: 'draw', ...stroke, points: '10,260 70,220 120,235 180,170 240,190 300,110 390,60' }),
+    ...[[70,220],[180,170],[300,110],[390,60]].map(([x, y], i) =>
+      h('circle', { key: 'c' + i, cx: x, cy: y, r: 5, fill: '#fff', className: 'blink', style: { animationDelay: i * .5 + 's' } }))
+  ];
+  else if (kind === 'orbit') art = [
+    h('g', { key: 1, className: 'spin' }, h('circle', { cx: 200, cy: 150, r: 110, ...stroke, strokeDasharray: '6 10', strokeWidth: 2 }),
+      h('circle', { cx: 310, cy: 150, r: 8, fill: '#fff' })),
+    h('g', { key: 2, className: 'spin-rev' }, h('circle', { cx: 200, cy: 150, r: 70, ...stroke, strokeWidth: 2 }),
+      h('circle', { cx: 200, cy: 80, r: 6, fill: '#7fb2ff' }))
+  ];
+  else if (kind === 'wave') art = [
+    h('g', { key: 1, className: 'wave', opacity: .8 },
+      h('path', { ...stroke, d: 'M0 230 Q50 200 100 230 T200 230 T300 230 T400 230 T500 230 T600 230' }),
+      h('path', { ...stroke, stroke: '#fff', strokeWidth: 2, d: 'M0 255 Q50 225 100 255 T200 255 T300 255 T400 255 T500 255 T600 255' })),
+    ...['%', '$', '€'].map((t, i) => h('text', { key: 't' + i, x: 60 + i * 110, y: 70 + i * 20, fill: '#cfe3ff', fontSize: 34, fontWeight: 800,
+      className: 'float', style: { animationDelay: i * .8 + 's' } }, t))
+  ];
+  else art = [60, 120, 180, 240, 300].map((x, i) =>
+    h('rect', { key: i, x, y: 120 - i * 10, width: 32, height: 180 + i * 10, rx: 4, fill: '#7fb2ff', opacity: .75,
+      className: 'grow', style: { animationDelay: i * .35 + 's' } }));
+  return h('svg', common, defs, shade, art);
+}
+
+/* ====== Componentes ====== */
+function Header() {
+  const [open, setOpen] = useState(false);
+  return h('header', { className: 'sticky top-0 z-50 bg-fcm shadow-lg' },
+    h('div', { className: 'flex items-center justify-between px-[5%] py-3' },
+      h('a', { href: 'index.html', className: 'flex items-center gap-3 text-white font-extrabold text-lg md:text-2xl' },
+        h('img', { src: 'logo.png', alt: 'FCM', className: 'h-10 w-10 rounded-full bg-white object-contain' }),
+        'FINANCIAL CAPITAL MANAGERS'),
+      h('button', { className: 'lg:hidden text-white text-2xl', 'aria-label': 'Menu', onClick: () => setOpen(!open) },
+        h('i', { className: open ? 'fas fa-times' : 'fas fa-bars' })),
+      h('nav', { className: 'hidden lg:block' },
+        h('ul', { className: 'flex gap-2' }, NAV.map(([t, href]) =>
+          h('li', { key: t }, h('a', { href: encodeURI(href),
+            className: 'block px-3 py-2 rounded-md text-white hover:bg-white/20 transition' +
+              (t === 'Serviços' ? ' bg-white/20' : '') }, t)))))),
+    open && h('ul', { className: 'lg:hidden bg-fcm-dark px-[5%] pb-4' }, NAV.map(([t, href]) =>
+      h('li', { key: t }, h('a', { href: encodeURI(href), className: 'block py-3 text-white border-b border-white/10' }, t)))));
+}
+
+function Hero() {
+  const st = { fill: 'none', stroke: '#7fb2ff', strokeLinecap: 'round' };
+  const heights = [120, 190, 150, 250, 210, 320, 280, 380];
+  return h('section', { className: 'relative w-full h-[55vh] md:h-[65vh] min-h-[380px] overflow-hidden bg-fcm-dark' },
+    h('svg', { viewBox: '0 0 1200 600', preserveAspectRatio: 'xMidYMid slice', className: 'absolute inset-0 w-full h-full', 'aria-hidden': true },
+      h('defs', null,
+        h('linearGradient', { id: 'hero-bg', x1: 0, y1: 0, x2: 1, y2: 1 },
+          h('stop', { offset: '0%', stopColor: '#0b2c52' }), h('stop', { offset: '100%', stopColor: '#1d5aa3' })),
+        h('radialGradient', { id: 'hero-glow' },
+          h('stop', { offset: '0%', stopColor: '#7fb2ff', stopOpacity: .45 }), h('stop', { offset: '100%', stopColor: '#7fb2ff', stopOpacity: 0 })),
+        h('pattern', { id: 'hero-grid', width: 50, height: 50, patternUnits: 'userSpaceOnUse' },
+          h('path', { d: 'M50 0H0V50', fill: 'none', stroke: '#fff', strokeOpacity: .07 }))),
+      h('rect', { width: 1200, height: 600, fill: 'url(#hero-bg)' }),
+      h('rect', { width: 1200, height: 600, fill: 'url(#hero-grid)' }),
+      h('circle', { cx: 900, cy: 280, r: 320, fill: 'url(#hero-glow)', className: 'blink' }),
+      h('g', { className: 'spin-c' }, h('circle', { cx: 900, cy: 280, r: 230, ...st, strokeWidth: 2, strokeDasharray: '8 12' }),
+        h('circle', { cx: 1130, cy: 280, r: 9, fill: '#fff' })),
+      h('g', { className: 'spin-c-rev' }, h('circle', { cx: 900, cy: 280, r: 150, ...st, strokeWidth: 2 }),
+        h('circle', { cx: 900, cy: 130, r: 7, fill: '#7fb2ff' })),
+      heights.map((hh, i) => h('rect', { key: i, x: 640 + i * 62, y: 600 - hh, width: 36, height: hh, rx: 5, fill: '#7fb2ff', opacity: .28,
+        className: 'grow', style: { animationDelay: i * .3 + 's' } })),
+      h('polyline', { ...st, stroke: '#fff', strokeWidth: 4, pathLength: 600, className: 'draw',
+        points: '620,470 720,420 800,440 900,340 1000,360 1090,230 1180,150' }),
+      [[720,420],[900,340],[1090,230],[1180,150]].map(([x, y], i) =>
+        h('circle', { key: 'd' + i, cx: x, cy: y, r: 7, fill: '#fff', className: 'blink', style: { animationDelay: i * .5 + 's' } })),
+      ['%', '$', '€', 'Kz'].map((t, i) => h('text', { key: 's' + i, x: 560 + i * 170, y: 110 + (i % 2) * 60, fill: '#cfe3ff', fillOpacity: .7,
+        fontSize: 40, fontWeight: 800, className: 'float', style: { animationDelay: i * .7 + 's' } }, t)),
+      h('g', { className: 'wave', opacity: .6 },
+        h('path', { ...st, strokeWidth: 3, d: 'M-200 560 Q-150 530 -100 560 T0 560 T100 560 T200 560 T300 560 T400 560 T500 560 T600 560 T700 560 T800 560 T900 560 T1000 560 T1100 560 T1200 560 T1300 560 T1400 560' }))),
+    h('div', { className: 'relative z-10 h-full flex flex-col justify-center px-[6%] md:px-[8%] max-w-3xl' },
+      h('span', { className: 'fade-up self-start bg-white/15 backdrop-blur text-white text-sm font-bold px-5 py-2 rounded-full mb-5' },
+        'Financial Capital Managers'),
+      h('h1', { className: 'fade-up text-4xl md:text-6xl font-black text-white leading-tight mb-4' }, 'Serviços'),
+      h('p', { className: 'fade-up text-left text-lg md:text-2xl text-white/90 font-semibold' }, 'Gestão Financeira & Economia Empresarial')));
+}
+
+function Banner({ b, index, last }) {
+  return h('article', { className: 'fade-up group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-2 ' +
+      'transition duration-300 border-2 border-transparent hover:border-fcm flex flex-col' + (last ? ' md:col-span-2 md:justify-self-center md:w-1/2' : ''),
+      style: { animationDelay: index * .12 + 's' } },
+    h('div', { className: 'relative h-64 overflow-hidden bg-slate-100' },
+      h('img', { src: b.img, alt: b.title, className: 'w-full h-full object-cover group-hover:scale-110 transition duration-700' }),
+      h(Fx, { kind: b.fx }),
+      h('span', { className: 'absolute top-4 right-4 bg-fcm text-white text-xs font-bold px-4 py-2 rounded-full shadow' }, 'Destaque'),
+      h('h3', { className: 'absolute bottom-4 left-5 right-5 text-white text-2xl font-extrabold drop-shadow' }, b.title)),
+    h('div', { className: 'p-6 flex-1 flex flex-col' },
+      h('div', { className: 'w-14 h-1 bg-fcm rounded mb-4' }),
+      h('ul', { className: 'space-y-2 flex-1' }, b.items.map(t =>
+        h('li', { key: t, className: 'flex gap-3 items-start' },
+          h('i', { className: 'fas fa-check-circle text-fcm mt-1' }), h('span', null, t)))),
+      h('div', { className: 'mt-5 pt-4 border-t border-slate-100 text-2xl font-black text-fcm' }, 'FCM')));
+}
+
+function Services() {
+  return h('section', { className: 'bg-slate-50 px-[5%] py-16 md:py-24' },
+    h('div', { className: 'text-center mb-12' },
+      h('h2', { className: 'text-3xl md:text-5xl font-black text-slate-900 mb-3' }, 'Serviços Prestados'),
+      h('p', { className: 'max-w-xl mx-auto text-center' }, 'Gestão Financeira & Economia Empresarial')),
+    h('div', { className: 'grid md:grid-cols-2 gap-8 max-w-6xl mx-auto' },
+      BANNERS.map((b, i) => h(Banner, { key: b.title, b, index: i, last: BANNERS.length % 2 === 1 && i === BANNERS.length - 1 }))));
+}
+
+function Welcome() {
+  return h('section', { className: 'max-w-5xl mx-auto px-[5%] py-16 text-center' },
+    h('span', { className: 'inline-flex items-center gap-2 bg-fcm text-white font-bold text-sm px-6 py-2 rounded-full mb-6' },
+      h('i', { className: 'fas fa-star' }), 'Gestão Financeira & Economia Empresarial'),
+    h('h2', { className: 'text-3xl md:text-5xl font-black text-slate-900 mb-5 leading-tight' }, 'Soluções Financeiras de Excelência'),
+    h('p', { className: 'text-lg leading-8' },
+      'Transformamos a gestão financeira da sua empresa com serviços especializados, tecnologia avançada e uma abordagem estratégica personalizada. ' +
+      'Oferecemos soluções de alto padrão, com foco em eficiência, rentabilidade e gestão estratégica de recursos, ' +
+      'nas principais áreas de desenvolvimento empresarial e crescimento sustentável.'));
+}
+
+function Social() {
+  const icons = [['facebook', 'fa-facebook-f'], ['instagram', 'fa-instagram'], ['linkedin', 'fa-linkedin-in']];
+  return h('section', { className: 'text-center px-[5%] py-14' },
+    h('h2', { className: 'text-2xl md:text-4xl font-extrabold text-slate-900 mb-3' }, 'Siga-nos nas Redes Sociais'),
+    h('p', { className: 'mb-8 text-center' }, 'Fique por dentro das novidades da Financial Capital Managers'),
+    h('div', { className: 'flex justify-center gap-5' }, icons.map(([k, ic]) =>
+      h('a', { key: k, href: SOCIAL[k], target: '_blank', rel: 'noopener', 'aria-label': k,
+        className: 'w-14 h-14 rounded-full border-2 border-fcm text-fcm grid place-items-center text-xl hover:bg-fcm hover:text-white hover:-translate-y-1 transition' },
+        h('i', { className: 'fab ' + ic })))));
+}
+
+function Footer() {
+  return h('footer', { className: 'bg-fcm-dark text-white px-[5%] pt-14 pb-8' },
+    h('div', { className: 'max-w-6xl mx-auto grid md:grid-cols-3 gap-10' },
+      h('div', null,
+        h('h4', { className: 'font-extrabold text-lg mb-3' }, 'Financial Capital Managers'),
+        h('p', { className: 'text-white/70' }, 'Gestão Financeira & Economia Empresarial.')),
+      h('div', null,
+        h('h4', { className: 'font-extrabold text-lg mb-3' }, 'Contactos'),
+        h('ul', { className: 'space-y-2' }, EMAILS.map(e =>
+          h('li', { key: e }, h('a', { href: 'mailto:' + e, className: 'hover:underline' }, h('i', { className: 'fas fa-envelope mr-2' }), e))))),
+      h('div', null,
+        h('h4', { className: 'font-extrabold text-lg mb-3' }, 'Navegação'),
+        h('ul', { className: 'space-y-2' }, NAV.map(([t, href]) =>
+          h('li', { key: t }, h('a', { href: encodeURI(href), className: 'text-white/80 hover:text-white' }, t)))))),
+    h('div', { className: 'text-center text-sm text-white/60 border-t border-white/10 mt-10 pt-6' },
+      '© ' + new Date().getFullYear() + ' Financial Capital Managers. Todos os direitos reservados.'));
+}
+
+function App() {
+  return h(React.Fragment, null, h(Header), h(Hero), h(Welcome), h(Services), h(Social), h(Footer));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
